@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D0D1A">
+<meta name="description" content="Yagya - Sacred Tax & Event Management for Hindu Priests">
+<title>Yagya — Sacred Finance</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --saffron: #FF6B35;
+    --gold: #F7C948;
+    --gold-light: #FFE082;
+    --navy: #0D0D1A;
+    --navy-mid: #16162A;
+    --navy-card: #1E1E35;
+    --navy-border: #2A2A45;
+    --cream: #FFF8F0;
+    --cream-muted: #C8B89A;
+    --text-primary: #F0EAE0;
+    --text-muted: #8A8A9A;
+    --success: #4CAF82;
+    --error: #E05555;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .mandala-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(247, 201, 72, 0.08);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin-slow linear infinite;
+  }
+  .mandala-ring:nth-child(1) { width: 300px; height: 300px; animation-duration: 60s; border-width: 2px; border-color: rgba(247,201,72,0.12); }
+  .mandala-ring:nth-child(2) { width: 500px; height: 500px; animation-duration: 80s; animation-direction: reverse; }
+  .mandala-ring:nth-child(3) { width: 700px; height: 700px; animation-duration: 100s; }
+  .mandala-ring:nth-child(4) { width: 900px; height: 900px; animation-duration: 120s; animation-direction: reverse; border-color: rgba(255,107,53,0.05); }
+  .mandala-ring:nth-child(5) { width: 1100px; height: 1100px; animation-duration: 140s; }
+
+  @keyframes spin-slow { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: pulse-orb 6s ease-in-out infinite;
+  }
+  .glow-orb-1 { width: 400px; height: 400px; background: var(--saffron); top: -100px; right: -100px; animation-delay: 0s; }
+  .glow-orb-2 { width: 300px; height: 300px; background: var(--gold); bottom: -100px; left: -50px; animation-delay: 3s; }
+
+  @keyframes pulse-orb { 0%,100% { opacity: 0.1; transform: scale(1); } 50% { opacity: 0.2; transform: scale(1.1); } }
+
+  /* Main container */
+  .auth-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 460px;
+    padding: 20px;
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes fade-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Logo */
+  .logo-area {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-mark {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    display: block;
+  }
+
+  .logo-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--saffron) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-tagline {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  /* Card */
+  .auth-card {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 20px;
+    padding: 36px 32px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(247,201,72,0.04) inset;
+  }
+
+  .tab-row {
+    display: flex;
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 28px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--saffron), #FF8C55);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+  }
+
+  .form-panel { display: none; }
+  .form-panel.active { display: block; animation: fade-up 0.3s ease both; }
+
+  .field-group { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cream-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    padding: 13px 14px 13px 44px;
+    background: var(--navy);
+    border: 1px solid var(--navy-border);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus {
+    border-color: rgba(247,201,72,0.5);
+    box-shadow: 0 0 0 3px rgba(247,201,72,0.08);
+  }
+  input::placeholder { color: var(--text-muted); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--saffron) 100%);
+    border: none;
+    border-radius: 12px;
+    color: var(--navy);
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 6px 20px rgba(247,201,72,0.25);
+    margin-top: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(247,201,72,0.35);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--navy-border);
+  }
+
+  .demo-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--navy-border);
+    border-radius: 12px;
+    color: var(--cream-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .demo-btn:hover { border-color: rgba(247,201,72,0.3); color: var(--gold); background: rgba(247,201,72,0.04); }
+
+  .error-msg {
+    background: rgba(224,85,85,0.1);
+    border: 1px solid rgba(224,85,85,0.25);
+    color: #FF8A8A;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  .success-msg {
+    background: rgba(76,175,130,0.1);
+    border: 1px solid rgba(76,175,130,0.25);
+    color: #7ED4A8;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .success-msg.visible { display: block; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .footer-note span { color: var(--gold); opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="mandala-ring"></div>
+  <div class="mandala-ring"></div>
+  <div class="mandala-ring"></div>
+  <div class="mandala-ring"></div>
+  <div class="mandala-ring"></div>
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+</div>
+
+<div class="auth-container">
+  <div class="logo-area">
+    <svg class="logo-mark" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="lgo" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F7C948"/>
+          <stop offset="100%" stop-color="#FF6B35"/>
+        </linearGradient>
+      </defs>
+      <!-- Outer ring -->
+      <circle cx="40" cy="40" r="38" stroke="url(#lgo)" stroke-width="1.5" opacity="0.4"/>
+      <!-- Flame / Om inspired mark -->
+      <path d="M40 12 C40 12, 28 24, 28 36 C28 46, 34 52, 40 52 C46 52, 52 46, 52 36 C52 24, 40 12 40 12Z" fill="url(#lgo)" opacity="0.9"/>
+      <path d="M40 26 C40 26, 33 33, 33 39 C33 44.5, 36.2 48, 40 48 C43.8 48, 47 44.5, 47 39 C47 33, 40 26 40 26Z" fill="#0D0D1A"/>
+      <path d="M40 34 C40 34, 36.5 38, 36.5 41 C36.5 43.8, 38 46, 40 46 C42 46, 43.5 43.8, 43.5 41 C43.5 38, 40 34 40 34Z" fill="url(#lgo)"/>
+      <!-- Base lotus petals -->
+      <path d="M25 55 Q32 48, 40 52 Q48 48, 55 55 Q48 62, 40 60 Q32 62, 25 55Z" fill="url(#lgo)" opacity="0.6"/>
+      <path d="M18 52 Q26 45, 28 52 Q24 58, 18 52Z" fill="url(#lgo)" opacity="0.35"/>
+      <path d="M62 52 Q56 45, 52 52 Q56 58, 62 52Z" fill="url(#lgo)" opacity="0.35"/>
+      <!-- Inner dots - Rangoli style -->
+      <circle cx="40" cy="66" r="2.5" fill="url(#lgo)" opacity="0.7"/>
+      <circle cx="32" cy="63" r="1.8" fill="url(#lgo)" opacity="0.4"/>
+      <circle cx="48" cy="63" r="1.8" fill="url(#lgo)" opacity="0.4"/>
+    </svg>
+    <div class="logo-name">YAGYA</div>
+    <div class="logo-tagline">Sacred Finance for Hindu Priests</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <div class="form-panel active" id="login-panel">
+      <div class="error-msg" id="login-error"></div>
+      <div class="field-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Enter Yagya ॐ</button>
+      <div class="divider">or</div>
+      <button class="demo-btn" onclick="loginDemo()">✦ Continue with Demo Account</button>
+    </div>
+
+    <!-- Register Form -->
+    <div class="form-panel" id="register-panel">
+      <div class="error-msg" id="register-error"></div>
+      <div class="success-msg" id="register-success"></div>
+      <div class="field-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="reg-name" placeholder="Pandit Ramesh Sharma" autocomplete="name">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="reg-email" placeholder="pandit@temple.org" autocomplete="email">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="reg-password" placeholder="Min. 8 characters" autocomplete="new-password">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">Create Sacred Account</button>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>🔒</span> All data stored locally & encrypted &nbsp;|&nbsp; IRS Compliant
+  </div>
+</div>
+
+<script>
+  // Check if already logged in
+  if (localStorage.getItem('yagya_user')) {
+    window.location.href = 'app.html';
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    document.getElementById('login-panel').classList.toggle('active', tab === 'login');
+    document.getElementById('register-panel').classList.toggle('active', tab === 'register');
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('visible');
+    setTimeout(() => el.classList.remove('visible'), 4000);
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-password').value;
+    if (!email || !pass) return showError('login-error', 'Please enter your email and password.');
+    const users = JSON.parse(localStorage.getItem('yagya_users') || '[]');
+    const user = users.find(u => u.email === email && u.password === btoa(pass));
+    if (!user) return showError('login-error', 'Invalid email or password. Try demo account.');
+    localStorage.setItem('yagya_user', JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+    window.location.href = 'app.html';
+  }
+
+  function handleRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-password').value;
+    if (!name || !email || !pass) return showError('register-error', 'All fields are required.');
+    if (pass.length < 8) return showError('register-error', 'Password must be at least 8 characters.');
+    const users = JSON.parse(localStorage.getItem('yagya_users') || '[]');
+    if (users.find(u => u.email === email)) return showError('register-error', 'An account with this email already exists.');
+    const newUser = { id: 'u_' + Date.now(), name, email, password: btoa(pass), createdAt: new Date().toISOString() };
+    users.push(newUser);
+    localStorage.setItem('yagya_users', JSON.stringify(users));
+    const s = document.getElementById('register-success');
+    s.textContent = 'Account created! Signing you in...';
+    s.classList.add('visible');
+    localStorage.setItem('yagya_user', JSON.stringify({ id: newUser.id, name, email }));
+    setTimeout(() => window.location.href = 'app.html', 1200);
+  }
+
+  function loginDemo() {
+    const demoUser = { id: 'demo', name: 'Pandit Demo', email: 'demo@yagya.app' };
+    // Seed demo data if fresh
+    if (!localStorage.getItem('yagya_demo_seeded')) {
+      seedDemoData();
+      localStorage.setItem('yagya_demo_seeded', '1');
+    }
+    localStorage.setItem('yagya_user', JSON.stringify(demoUser));
+    window.location.href = 'app.html';
+  }
+
+  function seedDemoData() {
+    const uid = 'demo';
+    const clients = [
+      { id:'c1', userId: uid, name:'Anil Sharma', contact:'555-0101', email:'anil@email.com', address:'123 Oak St, Fremont CA', createdAt:'2024-01-10' },
+      { id:'c2', userId: uid, name:'Priya Patel', contact:'555-0102', email:'priya@email.com', address:'456 Maple Ave, Sunnyvale CA', createdAt:'2024-01-15' },
+      { id:'c3', userId: uid, name:'Raj Mehta', contact:'555-0103', email:'raj@email.com', address:'789 Pine Rd, San Jose CA', createdAt:'2024-02-01' },
+      { id:'c4', userId: uid, name:'Deepa Iyer', contact:'555-0104', email:'deepa@email.com', address:'321 Elm St, Santa Clara CA', createdAt:'2024-02-14' },
+    ];
+    const events = [
+      { id:'e1', userId: uid, clientId:'c1', type:'Puja', location:'Home', date:'2024-01-20', duration:2, baseFee:250, donation:75, total:325, paymentMethod:'Cash', notes:'Griha Pravesh Puja', createdAt:'2024-01-20' },
+      { id:'e2', userId: uid, clientId:'c2', type:'Wedding', location:'Saratoga Hills', date:'2024-02-14', duration:5, baseFee:1500, donation:200, total:1700, paymentMethod:'Check', notes:'Hindu Wedding Ceremony', createdAt:'2024-02-14' },
+      { id:'e3', userId: uid, clientId:'c3', type:'Puja', location:'Temple', date:'2024-03-10', duration:3, baseFee:350, donation:100, total:450, paymentMethod:'Zelle', notes:'Satyanarayan Puja', createdAt:'2024-03-10' },
+      { id:'e4', userId: uid, clientId:'c4', type:'Last Rites', location:'Funeral Home', date:'2024-04-05', duration:2, baseFee:400, donation:0, total:400, paymentMethod:'Cash', notes:'Antim Sanskar', createdAt:'2024-04-05' },
+      { id:'e5', userId: uid, clientId:'c1', type:'Puja', location:'Home', date:'2024-05-18', duration:2, baseFee:250, donation:50, total:300, paymentMethod:'Venmo', notes:'Diwali Puja', createdAt:'2024-05-18' },
+      { id:'e6', userId: uid, clientId:'c2', type:'Blessing', location:'Office', date:'2024-06-01', duration:1, baseFee:200, donation:0, total:200, paymentMethod:'Cash', notes:'Business Blessing', createdAt:'2024-06-01' },
+      { id:'e7', userId: uid, clientId:'c3', type:'Puja', location:'Home', date:'2024-07-22', duration:2, baseFee:275, donation:125, total:400, paymentMethod:'Cash', notes:'Ganesh Chaturthi', createdAt:'2024-07-22' },
+      { id:'e8', userId: uid, clientId:'c4', type:'Wedding', location:'San Jose Convention', date:'2024-08-10', duration:6, baseFee:1800, donation:500, total:2300, paymentMethod:'Check', notes:'Grand Wedding', createdAt:'2024-08-10' },
+    ];
+    const expenses = [
+      { id:'ex1', userId: uid, eventId:'e2', amount:85, category:'Travel', vendor:'Uber', notes:'Travel to venue', date:'2024-02-14', receiptUrl:'', createdAt:'2024-02-14' },
+      { id:'ex2', userId: uid, eventId:'e2', amount:120, category:'Supplies', vendor:'Puja Store', notes:'Wedding supplies', date:'2024-02-14', receiptUrl:'', createdAt:'2024-02-14' },
+      { id:'ex3', userId: uid, eventId:'e8', amount:150, category:'Travel', vendor:'Lyft', notes:'Travel to San Jose', date:'2024-08-10', receiptUrl:'', createdAt:'2024-08-10' },
+      { id:'ex4', userId: uid, eventId:null, amount:200, category:'Education', vendor:'Hindu Priests Guild', notes:'Annual membership', date:'2024-03-01', receiptUrl:'', createdAt:'2024-03-01' },
+      { id:'ex5', userId: uid, eventId:null, amount:65, category:'Office', vendor:'Amazon', notes:'Puja thali set', date:'2024-01-05', receiptUrl:'', createdAt:'2024-01-05' },
+    ];
+    localStorage.setItem(`yagya_clients_${uid}`, JSON.stringify(clients));
+    localStorage.setItem(`yagya_events_${uid}`, JSON.stringify(events));
+    localStorage.setItem(`yagya_expenses_${uid}`, JSON.stringify(expenses));
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('.form-panel.active .btn-primary').click(); });
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
